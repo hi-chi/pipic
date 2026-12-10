@@ -43,7 +43,7 @@ language = 'en'
 
 # -- Options for HTML output --
 html_theme = 'sphinx_rtd_theme'
-html_static_path = ['_static']
+html_static_path = ['assets']
 
 # -- Options for LaTeX output --
 latex_elements = {

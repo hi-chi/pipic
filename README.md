@@ -1,5 +1,5 @@
 <p align="center">
-<img src="https://raw.githubusercontent.com/hi-chi/pipic/main/docs/logo/pipic_logo.png" width="300">
+<img src="https://raw.githubusercontent.com/hi-chi/pipic/main/docs/assets/pipic_logo.png" width="300">
 </p>
 
 ---

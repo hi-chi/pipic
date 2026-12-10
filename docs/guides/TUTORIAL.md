@@ -125,7 +125,7 @@ python3 basic_example.py
 The code will produce a sequence of images (takes a few seconds) that can be combined in a movie showing plasma oscillations:
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/hi-chi/pipic/main/docs/basic_example.gif" width="300">
+<img src="https://raw.githubusercontent.com/hi-chi/pipic/main/docs/assets/basic_example.gif" width="300">
 </p>
 
 This and other examples can be found in [examples](../../examples). For a detailed description of all interfaces see [User interfaces](INTERFACES.md).
