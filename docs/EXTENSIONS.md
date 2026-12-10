@@ -1,36 +1,35 @@
 # Extensions
 
-Here we list extensions with short descriptions, references and contacts of developers, which is followed by the list of parameters (if applicable the default values are specified in parenthesis). For an extension named `<name>` an extended description and the usage example can be found in `/src/extensions/<name>/<name>.cpp` and `/examples/<name>_test.py`.
+This page lists extensions with short descriptions, references, developer credits, and parameters (defaults are shown in parentheses). Source files are in [`src/extensions/`](../src/extensions/), and usage examples are in [`examples/`](../examples/) where available.
 
-- **qed_volokitin2023** is an optimized QED event generator that performs minimal possible number of rate computations per QED event [[V.&nbsp;Volokitin et al. JCS **74**, 102170 (2023)](https://doi.org/10.1016/j.jocs.2023.102170)]<br/>
-*implemented by Joel Magnusson* (joel.magnusson@physics.gu.se) *, based on the implementation of pyHiChi*
+- **qed_volokitin2023** is an optimized QED event generator that performs minimal possible number of rate computations per QED event [[V.&nbsp;Volokitin et al. JCS **74**, 102170 (2023)](https://doi.org/10.1016/j.jocs.2023.102170)]
+
+  **Implemented by:** Joel Magnusson, based on the pyHiChi implementation.
     - `electron_type`, `positron_type` and `photon_type` are the type indices of electrons, positrons and photons; these types must be declared for the simulation container using `add_particles()` and then indices can be retrieved by `get_type_index(type_name)`
 
-</br>
+- **qed_gonoskov2015** is a simple implementation of QED event generator based on rejection sampling and subcycling [[A.&nbsp;Gonoskov et al. PRE **92**, 023305 (2015)](https://journals.aps.org/pre/abstract/10.1103/PhysRevE.92.023305); [arXiv:1412.6426](https://arxiv.org/abs/1412.6426)]; (note that `qed_volokitin2023` is an equivalent but faster version)
 
-- **qed_gonoskov2015** is a simple implementation of QED event generator based on rejection sampling and subcycling [[A.&nbsp;Gonoskov et al. PRE **92**, 023305 (2015)](https://journals.aps.org/pre/abstract/10.1103/PhysRevE.92.023305); [arXiv:1412.6426](https://arxiv.org/abs/1412.6426)]; (note that `qed_volokitin2023` is an equivalent but faster version)<br/>
-*implemented by Arkady Gonoskov* (arkady.gonoskov@physics.gu.se)
+  **Implemented by:** Arkady Gonoskov (arkady.gonoskov@physics.gu.se)
     - `electron_type`, `positron_type` and `photon_type` are the type indices of electrons, positrons and photons; these types must be declared for the simulation container using `add_particles()` and then indices can be retrieved by `get_type_index(type_name)`
     - `probability_threshold`($10^{-3}$) is an optimization threshold: if the estimated probability of an event is below the threshold, we randomly either halt the computation or accordingly boost the probability
     - `probability_subcycle`(0.1) is the target probability of an event occurrence within a substep (used to compute the substep)
 
-</br>
+- **downsampler_gonoskov2022** is an implementation of agnostic (no flattening) conservative downsampling based on the method described in [[A.&nbsp;Gonoskov, CPC **271**,108200 (2022)](https://doi.org/10.1016/j.cpc.2021.108200); [arXiv:1607.03755](https://arxiv.org/abs/1607.03755)]. The method provides the possibility to dynamically downsample the ensemble of particles while introducing no flattening or any other systematic changes to any distributions at any scale (agnostic downsampling), and exactly preserving any desired number of conserved quantities. The extension retrieves each subset of particles that all give CIC contributions to each set of 2/4/8 nearby nodes, depending on dimensionality. The implementation is configured to always preserve the total weight of particles in each subset. In addition, the energy, momentum and CIC contributions are preserved (can be switched off). The extension can act on several types of particles; this is to be configured with `add_assignment()` using the same parameters as for the initialization (except `ensemble_data` is not needed).
 
-- **downsampler_gonoskov2022** is an implementation of agnostic (no flattening) conservative downsampling based on the method described in [[A.&nbsp;Gonoskov, CPC **271**,108200 (2022)](https://doi.org/10.1016/j.cpc.2021.108200); [arXiv:1607.03755](https://arxiv.org/abs/1607.03755)]. The method provides the possibility to dynamically downsample the ensemble of particles while introducing no flattening or any other systematic changes to any distributions at any scale (agnostic downsampling), and exactly preserving any desired number of conserved quantities. The extension retrieves each subset of particles that all give CIC contributions to each set of 2/4/8 nearby nodes, depending on dimensionality. The implementation is configured to always preserve the total weight of particles in each subset. In addition, the energy, momentum and CIC contributions are preserved (can be switched off). The extension can act on several types of particles; this is to be configured with `add_assignment()` using the same parameters as for the initialization (except `ensemble_data` is not needed). </br>
-*implemented by Arkady Gonoskov* (arkady.gonoskov@physics.gu.se)
+  **Implemented by:** Arkady Gonoskov (arkady.gonoskov@physics.gu.se)
     - `ensemble_data` is the address of the ensemble data to be retrieved from the simulation container by calling `ensemble_data()`
     - `type_index` is the type index of particles to be affected by the downsampling
     - `preserve_energy`(`True`), `preserve_momentum`(`True`), `preserve_cic_weight`(`True`) are the flags that define whether the respective quantities are to be preserved
     - `cap`(15) is the threshold for the number of particles in a subset (effectively per cell), after exceeding which downsampling is applied
     - `target_ratio`(1.0) defines how many particles are removed in each occurrence: once called for a given subset, downsampling is configured to reduce the number of particles to `target_ratio*cap`
 
-</br>
+- **landau_lifshitz** provides a way to account for radiation reaction according to leading terms of Landau-Lifshitz model.
 
-- **landau_lifshitz** provides a way to account for radiation reaction according to leading terms of Landau-Lifshitz model.</br>
-*implemented by Joel Magnusson* (joel.magnusson@physics.gu.se)
+  **Implemented by:** Joel Magnusson
 
-- **focused_pulse** is an extension for precomputing and setting the initial state of a tightly focused (up to $4\pi$) electromagnetic pulse. The extension takes specific structure of the pulse at a distance from the focus and computes the resultant electromagnetic field at the instance when the pulse gets into the computation box. The method is based on "folding" initial space into simulation region under assumption of space periodicity and then advancing the field state by a single step using Fourier field solver (the idea follows [[E.&nbsp;Panova et al. Appl. Sci., 11(3), 956 (2021)]](https://www.mdpi.com/2076-3417/11/3/956) with a further development of permitting pulse overlaying in the initial instance of time).<br/>
-*implemented by Christoffer Olofsson* (christoffer.olofsson@physics.gu.se) *and Arkady Gonoskov* </br>
+- **focused_pulse** is an extension for precomputing and setting the initial state of a tightly focused (up to $4\pi$) electromagnetic pulse. The extension takes specific structure of the pulse at a distance from the focus and computes the resultant electromagnetic field at the instance when the pulse gets into the computation box. The method is based on "folding" initial space into simulation region under assumption of space periodicity and then advancing the field state by a single step using Fourier field solver (the idea follows [[E.&nbsp;Panova et al. Appl. Sci., 11(3), 956 (2021)]](https://www.mdpi.com/2076-3417/11/3/956) with a further development of permitting pulse overlaying in the initial instance of time).
+
+  **Implemented by:** Christoffer Hansson (christoffer.hansson@hb.se) and Arkady Gonoskov.
     - `set_box(nx, ny, nz, xmin, ymin, zmin, xmax, ymax, zmax)` should be used to set the computational region of the extension
     - `set_path(x, y, z)` is to set the path to go (defines the axis)
     - `set_e_axis(e_axis_x, e_axis_y, e_axis_z)` is to set the polarization axis (electric field)
@@ -47,8 +46,9 @@ Here we list extensions with short descriptions, references and contacts of deve
       ```
       The use of the extension is exemplified with the case of setting electric dipole wave in 'examples/focused_pulse_test.py'.
 
-- **absorbing_boundaries** is an extension for applying absorbing boundaries to a simulation box. Fields and density modulations are damped according to the smooth function $f(r(x))=exp(-sr(x)\Delta t/T),\,\,r(x) = cos(\pi x/2) - \frac{1}{cos(\pi x/2)}$ where $x$ is normalized between the edge of the boundary and the simulation box, $s$ is a shape parameter and $\Delta t$ is the timestep. For optimal damping it is recommended that $s\Delta t\approx1$ and the boundary is $\approx4\lambda$ where $\lambda$ is the wavelength of the electromagnetic signal being absorbed.<br>
-*implemented by Frida Brogren* (frida.brogren@gu.se) *and Arkady Gonoskov* </br>
+- **absorbing_boundaries** is an extension for applying absorbing boundaries to a simulation box. Fields and density modulations are damped according to the smooth function $f(r(x))=exp(-sr(x)\Delta t/T),\,\,r(x) = cos(\pi x/2) - \frac{1}{cos(\pi x/2)}$ where $x$ is normalized between the edge of the boundary and the simulation box, $s$ is a shape parameter and $\Delta t$ is the timestep. For optimal damping it is recommended that $s\Delta t\approx1$ and the boundary is $\approx4\lambda$ where $\lambda$ is the wavelength of the electromagnetic signal being absorbed.
+
+  **Implemented by:** Frida Brogren (frida.brogren@gu.se) and Arkady Gonoskov.
 
   See `examples/test_absorbing_boundaries.py` and `examples/test_absorbing_boundaries_with_plasma.py` for usage examples.
 
@@ -123,8 +123,9 @@ Here we list extensions with short descriptions, references and contacts of deve
 
 
 
-- **moving_window** is an extension for following a region of interest (e.g. laser pulse or particle bunch) as it propagates, reducing computational cost while keeping the relevant physics inside the simulation box.  
-*implemented by Frida Brogren* (frida.brogren@gu.se) *and Arkady Gonoskov* </br>
+- **moving_window** is an extension for following a region of interest (e.g. laser pulse or particle bunch) as it propagates, reducing computational cost while keeping the relevant physics inside the simulation box.
+
+  **Implemented by:** Frida Brogren (frida.brogren@gu.se) and Arkady Gonoskov.
 
   See `examples/test_moving_window.py`, `examples/test_moving_window_1d.py`, and `examples/test_moving_window_rotated.py` for usage examples.
 
