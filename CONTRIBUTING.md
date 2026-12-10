@@ -55,6 +55,14 @@ python -m sphinx -b html docs docs/_build/html
 For an extension that remains out-of-tree, follow the applicable interface
 documentation without registering it in the built-in package.
 
+## Documentation layout
+
+Sphinx publishes the `.rts` reference pages; Markdown guides are primarily
+for readers browsing the repository on GitHub. Add developer workflow guides
+as Markdown under `docs/guides/`, and add Sphinx reference pages as `.rts`
+files linked from the relevant toctree. `INSTALLATION` and `EXTENSIONS` have
+both formats, so keep each pair aligned when changing their shared content.
+
 ## Pull requests
 
 Keep each pull request focused. Describe what changed, why it changed, and the

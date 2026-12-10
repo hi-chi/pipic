@@ -1,5 +1,7 @@
 # Installation
 
+The published Sphinx version of this guide is [here](INSTALLATION.rts).
+
 $\pi$-PIC has been tested and confirmed to work Linux / macOS / Windows under [`WSL`](learn.microsoft.com/windows/wsl/about). Installation requirements are:
 - Python 3
 - [`gcc`](https://gcc.gnu.org/)

@@ -1,5 +1,7 @@
 # Extensions
 
+The published Sphinx version of this guide is [here](guides/EXTENSIONS.rts).
+
 This page lists extensions with short descriptions, references, developer credits, and parameters (defaults are shown in parentheses). Source files are in [`src/extensions/`](../src/extensions/), and usage examples are in [`examples/`](../examples/) where available.
 
 - **qed_volokitin2023** is an optimized QED event generator that performs minimal possible number of rate computations per QED event [[V.&nbsp;Volokitin et al. JCS **74**, 102170 (2023)](https://doi.org/10.1016/j.jocs.2023.102170)]

@@ -37,7 +37,8 @@ extensions = [
     'sphinx.ext.autosummary',
 ]
 
-# Source file suffix
+# Sphinx publishes the .rts reference pages; GitHub-facing Markdown guides are
+# intentionally kept outside the Sphinx build.
 source_suffix = '.rts'
 
 # Master doc (in docs/ root)
