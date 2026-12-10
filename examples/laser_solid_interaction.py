@@ -8,6 +8,7 @@ from mpl_toolkits.axes_grid1 import make_axes_locatable
 import numpy as np
 from numba import cfunc, carray, types as nbt
 import os
+from pathlib import Path
 
 
 # ===========================SIMULATION INITIALIZATION===========================
@@ -234,7 +235,10 @@ axs[1].set(xlabel="$x$ (cm)", ylabel="$E_p$ (cgs units)")
 x_axis = np.linspace(0, EpSize, oEp.shape[0])
 (plot_Ep,) = axs[1].plot(x_axis, oEp)
 
-with open("res_.npy", "rb") as f:  # reading data of RES computation
+reference_data_path = (
+    Path(__file__).resolve().parent / "data" / "laser_solid_interaction_reference.npy"
+)
+with open(reference_data_path, "rb") as f:
     res_X_0 = np.load(f)
     res_Ep = -np.load(f)
     res_Es = -np.load(f)

@@ -578,11 +578,11 @@ Python extensions use `Numba C callbacks <https://numba.readthedocs.io/en/stable
    .. code-block:: python
 
        from numba import cfunc
-       from pipic.types import handler_callback
+       from pipic.types import cell_handler
        from pipic.types import Double3
        from pipic.interfaces import CellInterface
        
-       @cfunc(handler_callback)
+       @cfunc(cell_handler)
        def Handler(CI_I, CI_D, CI_F, CI_P, CI_NP, data_double, data_int):
            C = CellInterface(CI_I, CI_D, CI_F, CI_P, CI_NP)
            r = Double3(0, 0, 0)

@@ -4,9 +4,9 @@ from .callbacks import (
     _LEGACY_CALLBACK_NAMES,
     _warn_legacy_callback_name,
     add_particles,
+    cell_handler,
     custom_field_loop,
     field_loop,
-    handler_callback,
     it2r,
     particle_loop,
 )
@@ -19,6 +19,7 @@ __all__ = [
     "field_loop",
     "it2r",
     "custom_field_loop",
+    "cell_handler",
     "add_particles_callback",
     "particle_loop_callback",
     "field_loop_callback",

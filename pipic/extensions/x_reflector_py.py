@@ -1,13 +1,13 @@
 import numpy
 from numba import cfunc
 
-from pipic.tools import CellInterface, Double3, addressof, handler_callback
+from pipic.tools import CellInterface, Double3, addressof, cell_handler
 
 name = "x_reflector_py"  # extension's name
 DataDouble = numpy.zeros((2,), dtype=numpy.double)  # extension's data
 
 
-@cfunc(handler_callback)
+@cfunc(cell_handler)
 def Handler(CI_I, CI_D, CI_F, CI_P, CI_NP, data_double, data_int):
     """
     function called for each cell and for each requested type (or cells)

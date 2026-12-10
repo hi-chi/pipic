@@ -26,7 +26,11 @@ The layout of a Python extension includes the following elements:
 2.  If needed, allocate data of real and integer type to be accessed from the handler (the access must be thread-safe)
 3.  Develop the handler, which should start from initiating the `CellInterface`:
     ```
-    @cfunc(handler_callback)
+    from numba import cfunc
+    from pipic.types import cell_handler
+    from pipic.interfaces import CellInterface
+
+    @cfunc(cell_handler)
     def Handler(CI_I, CI_D, CI_F, CI_P, CI_NP, data_double, data_int):
         C = CellInterface(CI_I, CI_D, CI_F, CI_P, CI_NP) # unpacking data
         ...

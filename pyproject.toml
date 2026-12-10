@@ -91,6 +91,8 @@ extend-select = [
 "**/__init__.py" = ["F401", "F403"]
 "**/__init__.pyi" = ["F401"]
 "pipic/tools.py" = ["F403"]
+# Legacy callback aliases are supplied dynamically through module __getattr__.
+"pipic/types/callbacks.py" = ["F822"]
 
 [tool.cibuildwheel]
 # Disable building PyPy wheels on all platforms

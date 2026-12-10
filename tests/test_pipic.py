@@ -4,6 +4,8 @@ import sys
 import os
 import tempfile
 import shutil
+import warnings
+from pipic import tools, types
 
 TEST_SCRIPTS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), 'test_scripts'))
 EXAMPLES_DIR = os.path.join(TEST_SCRIPTS_DIR, 'examples')
@@ -84,6 +86,25 @@ class TestPipic(unittest.TestCase):
 
     def test_import_pipic(self):
         import pipic
+
+
+class TestCallbackNames(unittest.TestCase):
+    def test_handler_callback_is_a_deprecated_alias(self):
+        with warnings.catch_warnings(record=True) as type_warnings:
+            warnings.simplefilter("always")
+            from pipic.types import handler_callback as legacy_type
+
+        with warnings.catch_warnings(record=True) as tools_warnings:
+            warnings.simplefilter("always")
+            from pipic.tools import handler_callback as legacy_tool_type
+
+        self.assertIs(types.cell_handler, legacy_type)
+        self.assertIs(types.cell_handler, legacy_tool_type)
+        self.assertTrue(type_warnings)
+        self.assertTrue(tools_warnings)
+        self.assertTrue(
+            all(item.category is FutureWarning for item in type_warnings + tools_warnings)
+        )
 
 
 class TestExamples(unittest.TestCase):
