@@ -1,16 +1,22 @@
 # Releases
 
+## $\pi$-PIC v1.3
+- Added a [moving-window extension](EXTENSIONS.md).
+- Added [absorbing boundaries](EXTENSIONS.md).
+- Improved the handling of fields and particles in C++ extensions.
+- Added `emc2`, an energy-conserving solver with improved momentum conservation.
+
 ## $\pi$-PIC v1.2
-- options for energy correction routine in `ec` and `ec2` (see `docs/guides/INTERFACES.md`)
-- [`extension`][extensions] for initializing arbitrary tightly focused pulses, e.g. dipole waves (`focused_pulse`)
+- Added options for the energy-correction routine in `ec` and `ec2` (see the [Python interface guide](guides/INTERFACES.md)).
+- Added the [`focused_pulse` extension](EXTENSIONS.md) for initializing tightly focused pulses, such as dipole waves.
 
 ## $\pi$-PIC v1.1
-- [`extensions`](https://github.com/hi-chi/pipic/blob/main/docs/EXTENSIONS.md) for QED-PIC simulations (`qed_volokitin2023`, `qed_gonoskov2015`)
-- [`extension`](https://github.com/hi-chi/pipic/blob/main/docs/EXTENSIONS.md) for ensemble down-sampling (`downsampler_gonoskov2022`)
-- [`extension`](https://github.com/hi-chi/pipic/blob/main/docs/EXTENSIONS.md) for enabling the Landau-Lifshitz model of radiation reaction (`landau_lifshitz`)
-- minor corrections and improvements
+- Added QED-PIC extensions for `qed_volokitin2023` and `qed_gonoskov2015` simulations ([details](EXTENSIONS.md)).
+- Added the [`downsampler_gonoskov2022` extension](EXTENSIONS.md) for ensemble downsampling.
+- Added the [`landau_lifshitz` extension](EXTENSIONS.md) for radiation reaction.
+- Included minor corrections and improvements.
 
 ## $\pi$-PIC v1.0
-- `fourier_boris`, `ec` and `ec2` solvers
-- `cellInterface` for extension development
-- python interfaces
+- Added the `fourier_boris`, `ec`, and `ec2` solvers.
+- Added `cellInterface` for extension development.
+- Added Python interfaces.
