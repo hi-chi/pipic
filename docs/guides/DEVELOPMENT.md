@@ -27,12 +27,18 @@ which is highly recommended.
 
 ## Python development tools
 > [!NOTE]
-> Formatting rules are not currently enforced, but might be at an unspecified time in the future.
+> Ruff lint checks run in CI for the `pipic` package. Automated Python formatting is not enforced.
 
 ### Formatting and linting
 The traditional way is to use [`black`](https://github.com/psf/black) for autoformatting, coupled with [`isort`](https://pycqa.github.io/isort/) for automatically sorting imports, and then use one or several other tools for linting. A more modern approach is to use [`ruff`](https://github.com/astral-sh/ruff) for both formatting and linting, as it can largely replace previous tools.
 
 `ruff` is configured in `pyproject.toml` under `[tool.ruff]`.
+
+Install the Ruff version used by CI, then run the same lint check locally:
+```bash
+python -m pip install ruff==0.4.8
+python -m ruff check pipic
+```
 
 To make `ruff` ignore formatting rules, one can use the pragma commands `# fmt: on`, `# fmt: off`, and `# fmt: skip`. It also respects `isort` commands (`# isort: skip_file`, `# isort: on`, `# isort: off`, etc) and to suppress lint errors, there is `# noqa`.
 
