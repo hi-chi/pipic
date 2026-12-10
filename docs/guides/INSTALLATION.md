@@ -2,7 +2,13 @@
 
 The published Sphinx version of this guide is [here](INSTALLATION.rts).
 
-$\pi$-PIC has been tested and confirmed to work Linux / macOS / Windows under [`WSL`](learn.microsoft.com/windows/wsl/about). Installation requirements are:
+Prebuilt wheels are published for Linux (x86_64) and macOS (Apple Silicon,
+arm64). Native Windows and Intel macOS are not covered by CI. Windows users
+should use [`WSL`](https://learn.microsoft.com/windows/wsl/about); Intel Mac
+users can try a source build with the required compiler, `fftw3`, and OpenMP
+dependencies.
+
+Installation requirements are:
 - Python 3
 - [`gcc`](https://gcc.gnu.org/)
 - [`fftw3`](http://www.fftw.org/) (`gcc` and `fftw3` must be both of 64-bit format)

@@ -24,6 +24,13 @@ To get started, it should for most cases be sufficient to install $\pi$-PIC via 
 pip install pipic
 ```
 
+## Platform support
+
+Prebuilt wheels are currently published for Linux (x86_64) and macOS (Apple
+Silicon, arm64). Native Windows and Intel macOS are not covered by CI or
+provided with prebuilt wheels. Windows users can use WSL; Intel Mac users can
+try a source build with the required compiler, FFTW, and OpenMP dependencies.
+
 The basic layout of a simulation includes five elements:
 - creating a container with cells with given parameters
 - adding particles of all necessary types
