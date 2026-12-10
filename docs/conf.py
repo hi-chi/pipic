@@ -5,6 +5,8 @@
 import os
 import sys
 import subprocess
+from packaging.version import Version
+from setuptools_scm import get_version
 
 # Add parent directory to path for autodoc
 sys.path.insert(0, os.path.abspath('..'))
@@ -14,9 +16,15 @@ project = 'π-PIC'
 copyright = '2026, LWFA Team'
 author = 'LWFA Team'
 
-# Full version
-release = '1.0'
-version = '1.0.0'
+# Derive the documentation version from the same Git tags as the package.
+repository_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+release = get_version(
+    root=repository_root,
+    relative_to=__file__,
+    fallback_version="0+unknown",
+)
+parsed_version = Version(release)
+version = ".".join(str(part) for part in parsed_version.release[:2])
 
 # -- General configuration --
 extensions = [
