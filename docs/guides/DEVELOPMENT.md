@@ -1,5 +1,6 @@
 # Development guide
-The project aims to use modern tools for streamlining code development, improve code quality and align code style between developers.
+This page describes optional development tools. For the repository workflow,
+see the [contributor guide](../../CONTRIBUTING.md).
 
 ## General tools
 
@@ -60,12 +61,15 @@ In your `settings.json` add the following settings:
 ### Static type checking
 Python is a dynamically typed language, but has since Python 3.5 introduced [type-hinting](https://peps.python.org/pep-0484/). Type-hints can be verified using the static type checker [`mypy`](https://github.com/python/mypy).
 
-`mypy` is configured in `pyproject.toml` under `[tool.mypy]`.
+Mypy is not currently enabled; its configuration in `pyproject.toml` is commented out.
 
-To suppress a `mypy` error, one can use the inline pragma `# type: ignore[assignment]`, or `# mypy: disable-error-code=` at the top of the file.
+If you run `mypy` separately, suppressions can use inline pragmas such as
+`# type: ignore[assignment]` or `# mypy: disable-error-code=` at the top of a file.
 
 ### Unit testing
-The two dominant testing frameworks are the built-in [`unittest`](https://docs.python.org/3/library/unittest.html) and the third-party [`pytest`](https://docs.pytest.org/), with the latter currently appearing more popular.
+The project tests use the built-in [`unittest`](https://docs.python.org/3/library/unittest.html)
+framework. See the [test guide](TESTS.md) for how to install the project and run
+the suite.
 
 ### Code coverage
 One of the most popular way of measuring code coverage in python is by using [`Coverage.py`](https://coverage.readthedocs.io/en/latest/), installed through `pip install coverage`. Another tool often cited, `pytest-cov`, internally uses `Coverage.py` as a dependency.
@@ -91,7 +95,9 @@ profiler.print()
 ## C++ development tools
 
 ### Formatting
-Formatting of C++ code is done using [clang-format](https://clang.llvm.org/docs/ClangFormat.html) and the formatting rules are defined in `.clang-format`.
+You may use [clang-format](https://clang.llvm.org/docs/ClangFormat.html) to
+format C++ code, but this repository does not include a `.clang-format`
+configuration and C++ formatting is not enforced in CI.
 
 To suppress `clang-format` for a certain section of code, you can simply encapsulate it with
 ```cpp
@@ -112,7 +118,9 @@ In your `settings.json` simply add the following settings:
 ```
 
 ### Linting
-Linting in C++ is done using [clang-tidy](https://clang.llvm.org/extra/clang-tidy/), which is configured in `.clang-tidy`.
+You may use [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) to lint C++
+code, but this repository does not include a `.clang-tidy` configuration and
+clang-tidy is not run in CI.
 
 In order for `clang-tidy` to be able to interpret the project source code, it needs to know how it is built. For simple projects this information can be supplied with a `compile_flags.txt`, listing flags to be used for all files. More complicated projects instead uses `compile_commands.json`, providing a database over compilation commands.
 

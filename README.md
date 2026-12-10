@@ -35,6 +35,8 @@ We demonstrate the use of these elements in the [tutorial][]. A complete list of
 
 The implementation of new solvers is exemplified [here][solver_development_notebook].
 
+For the repository contribution workflow, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 
 # New in $\pi$-PIC v1.3
 The following updates have been made for $\pi$-PIC v1.3. For more details see Ref.[2].
