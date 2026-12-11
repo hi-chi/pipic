@@ -21,6 +21,7 @@ Tests are made by creating a class that inherits from `unittest.TestCase`. Each 
 ```
 tests/
 ├── test_pipic.py        runs the scripts in examples/ (execution checks, see below)
+├── test_error_paths.py   invalid solver/type names raise ValueError without terminating Python
 ├── helpers.py           small diagnostics shared by the tests below (read particles and fields)
 ├── physics/             controlled benchmarks with known analytical answers
 │   ├── test_free_streaming.py        particles move at v = p / (m * gamma) without forces
@@ -50,6 +51,12 @@ checks (often called "smoke tests"): they check that a short simulation complete
 without errors, but do not check numerical accuracy or physical consistency.
 Keep testable example scripts self-contained and ensure their `--no-plot` path
 still performs the simulation and diagnostics without importing Matplotlib.
+
+The error-path tests run in subprocesses and require both a caught `ValueError`
+and successful execution afterwards. They cover unknown solver names,
+`get_type_index` with an unknown particle type, and unknown types passed to
+`particle_loop` with `use_omp = False` and `True`. Other C++ error paths are not
+covered by this guarantee.
 
 ## Adding a physical test
 1. Choose a case with a known answer (an analytical result or a conserved quantity).

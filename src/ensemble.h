@@ -21,6 +21,8 @@ Contact: arkady.gonoskov@gu.se.
 #ifndef ENSEMBLE_H
 #define ENSEMBLE_H
 
+#include <stdexcept>
+
 #include "primitives.h"
 #include "services.h"
 //#include "fourier_solver.h"
@@ -364,9 +366,12 @@ struct ensemble
         int* dataInt_ = nullptr; if(dataInt != 0) dataInt_ = (int*)dataInt;
         
         int typesToProcess = 0;
+        int requestedTypeIndex = -1;
         if(typeName == "all"){
             typesToProcess = int(type.size());
         } else {
+            // Validate before entering OpenMP: exceptions must not escape a parallel region.
+            requestedTypeIndex = getTypeIndex(typeName);
             typesToProcess = 1;
         }
 
@@ -382,7 +387,7 @@ struct ensemble
             for(int iy = 0; iy < box.n.y; iy += 1)
             {
             for(int it = 0; it < typesToProcess; it++){
-                int typeIndex = (typeName == "all") ? it : getTypeIndex(typeName);
+                int typeIndex = (typeName == "all") ? it : requestedTypeIndex;
                 
                 RndGen.setTreadLocalRng(ix);
                 intg ig = box.ig({ix, iy, iz});
@@ -853,8 +858,9 @@ struct ensemble
         int typeIndex = -1; // error code value
         for(int it = 0; it < int(type.size()); it++) if(typeName == type[it].name) typeIndex = it;
         if(typeIndex == -1){
-            pipic_log.message("pipic error: unknown particle type name '" + typeName + "'.", true);
-            exit(-1);
+            string message = "pipic error: unknown particle type name '" + typeName + "'.";
+            pipic_log.message(message, true);
+            throw std::invalid_argument(message);
         }
         return typeIndex;
     }

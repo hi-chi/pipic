@@ -21,6 +21,8 @@ Contact: arkady.gonoskov@gu.se.
 #ifndef PIPIC_H
 #define PIPIC_H
 
+#include <stdexcept>
+
 #include "fourier_boris_solver.h"
 #include "ec_solver.h"
 #include "ec2_solver.h"
@@ -48,7 +50,11 @@ struct pipic
         if(solverName == "electrostatic_1d") Solver = new ES1DPicSolver(box);
         if(solverName == "emc2") Solver = new emc2_solver(box);
         if(solverName == "electrostatic_1d_implicit") Solver = new ESI1DPicSolver(box);
-        if(Solver == nullptr){ pipic_log.message("pi-PIC init() error: unknown solver '" + solverName + "'.", true); exit(0);}
+        if(Solver == nullptr){
+            string message = "pi-PIC init() error: unknown solver '" + solverName + "'.";
+            pipic_log.message(message, true);
+            throw std::invalid_argument(message);
+        }
         Field = Solver->Field;
         Ensemble = Solver->Ensemble;
         reportPerformance = true;
