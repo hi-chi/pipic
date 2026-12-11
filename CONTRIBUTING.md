@@ -47,6 +47,7 @@ python -m sphinx -b html docs docs/_build/html
 3. Add the runnable extension example under `examples/`. Scripts named
    `*_test.py` or `test_*.py` are smoke-tested directly from that directory;
    use `--steps` to keep test runs short and `--no-plot` to skip image output.
+   Add a numerical check of what the extension does in `tests/extensions/`.
 4. Document the extension's purpose, parameters, and usage in
    `docs/guides/EXTENSIONS.rts`; update `docs/EXTENSIONS.md` when appropriate.
    See the [extension development guide](docs/guides/EXTENSION_DEVELOPMENT.md)
