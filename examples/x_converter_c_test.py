@@ -1,9 +1,11 @@
 import pipic
-from pipic.tools import *
+from pipic import types
+from pipic.consts import electron_charge, electron_mass, light_velocity
+from pipic.ctypes import addressof
 from pipic.extensions import x_converter_c
 from numba import cfunc, carray
 import math, numpy, os, time
-from _run_options import get_pic_steps, parse_run_options
+from runtime_options import get_pic_steps, parse_run_options
 
 args = parse_run_options()
 if not args.no_plot:
@@ -26,7 +28,7 @@ sim = pipic.init(solver="ec", nx=nx, xmin=xmin, xmax=xmax)
 
 
 # ------------------------------adding electrons---------------------------------
-@cfunc(add_particles)
+@cfunc(types.add_particles)
 def density_profile(r, data_double, data_int):  # callback function
     return density * (abs(r[0]) < 32 * debye_length) * (r[0] >= 0)
 
@@ -41,7 +43,7 @@ sim.add_particles(
 )
 
 
-@cfunc(add_particles)
+@cfunc(types.add_particles)
 def density_profile1(r, data_double, data_int):  # callback function
     return density * (abs(r[0]) < 32 * debye_length) * (r[0] < 0)
 
@@ -63,7 +65,7 @@ sim.add_handler(name=x_converter_c.name, subject="electron1", handler=extension_
 
 
 # ---------------------------setting initial field-------------------------------
-@cfunc(field_loop)
+@cfunc(types.field_loop)
 def setField(ind, r, E, B, data_double, data_int):
     E[0] = field_amplitude * math.sin(4 * math.pi * r[0] / (xmax - xmin)) * (abs(r[0]) < L / 4)
 
@@ -81,7 +83,7 @@ pxLim = 5 * math.sqrt(temperature * electron_mass)
 inv_dx_dpx = (xpx_dist.shape[1] / (xmax - xmin)) * (xpx_dist.shape[0] / (2 * pxLim))
 
 
-@cfunc(particle_loop)
+@cfunc(types.particle_loop)
 def xpx(r, p, w, id, data_double, data_int):
     ix = int(xpx_dist.shape[1] * (r[0] - xmin) / (xmax - xmin))
     iy = int(xpx_dist.shape[0] * 0.5 * (1 + p[0] / pxLim))
@@ -134,12 +136,12 @@ def plot_xpx():
 Ex = numpy.zeros((32,), dtype=numpy.double)
 
 
-@cfunc(it2r)
+@cfunc(types.it2r)
 def Ex_it2r(it, r, data_double, data_int):
     r[0] = xmin + (it[0] + 0.5) * (xmax - xmin) / Ex.shape[0]
 
 
-@cfunc(custom_field_loop)
+@cfunc(types.custom_field_loop)
 def get_Ex(it, r, E, data_double, data_int):
     data_double[it[0]] = E[0]
 

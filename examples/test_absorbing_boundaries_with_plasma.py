@@ -6,7 +6,7 @@ import numpy as np
 from pipic.extensions import absorbing_boundaries, moving_window
 from pipic import consts,types
 from numba import cfunc, carray, types as nbt
-from _run_options import get_pic_steps, parse_run_options
+from runtime_options import get_pic_steps, parse_run_options
 
 args = parse_run_options()
 if not args.no_plot:

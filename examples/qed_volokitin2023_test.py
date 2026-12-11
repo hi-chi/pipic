@@ -7,7 +7,7 @@ from numba import cfunc, carray
 import os, time
 from pipic.extensions import qed_gonoskov2015, qed_volokitin2023
 import math
-from _run_options import get_pic_steps, parse_run_options
+from runtime_options import get_pic_steps, parse_run_options
 
 args = parse_run_options()
 

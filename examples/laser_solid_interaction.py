@@ -6,7 +6,7 @@ import numpy as np
 from numba import cfunc, carray, types as nbt
 import os
 from pathlib import Path
-from _run_options import get_pic_steps, parse_run_options
+from runtime_options import get_pic_steps, parse_run_options
 
 args = parse_run_options()
 if not args.no_plot:

@@ -3,7 +3,7 @@ from pipic.tools import *
 from pipic.extensions import downsampler_gonoskov2022
 from numba import cfunc, carray
 import math, numpy, os, time
-from _run_options import parse_run_options
+from runtime_options import parse_run_options
 
 args = parse_run_options()
 if not args.no_plot:

@@ -3,7 +3,7 @@ from pipic import consts, types
 import numpy as np
 from numba import cfunc, carray
 from pipic.extensions import moving_window
-from _run_options import get_pic_steps, parse_run_options
+from runtime_options import get_pic_steps, parse_run_options
 
 args = parse_run_options()
 if not args.no_plot:

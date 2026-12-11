@@ -25,7 +25,7 @@ EXAMPLE_FILES = [
 ]
 
 def collect_extension_example_files(root_dir):
-    """Return runnable extension examples from the canonical examples directory."""
+    """Return runnable extension scripts from the examples directory."""
     items = []
     for entry in sorted(os.scandir(root_dir), key=lambda e: e.name):
         if entry.is_file() and entry.name.endswith('_test.py'):

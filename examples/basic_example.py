@@ -3,7 +3,7 @@ from pipic import consts, types
 import numpy as np
 from numba import cfunc, carray
 import os, time
-from _run_options import get_pic_steps, parse_run_options
+from runtime_options import get_pic_steps, parse_run_options
 
 args = parse_run_options(default_solver="electrostatic_1d")
 solver_name = args.solver
