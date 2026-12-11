@@ -2,13 +2,17 @@
 # for results see Sec. 8 in arXiv:2302.01893
 import pipic
 from pipic import consts, types
-import matplotlib as mpl
-import matplotlib.pyplot as plt
-from mpl_toolkits.axes_grid1 import make_axes_locatable
 import numpy as np
 from numba import cfunc, carray, types as nbt
 import os
 from pathlib import Path
+from _run_options import get_pic_steps, parse_run_options
+
+args = parse_run_options()
+if not args.no_plot:
+    import matplotlib as mpl
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.axes_grid1 import make_axes_locatable
 
 
 # ===========================SIMULATION INITIALIZATION===========================
@@ -119,41 +123,45 @@ sim.add_particles(
 
 
 # =================================OUTPUT========================================
-fig, axs = plt.subplots(2, constrained_layout=True)
-ax = axs[0]
+if not args.no_plot:
+    fig, axs = plt.subplots(2, constrained_layout=True)
+    ax = axs[0]
 
 # ------------------------------field output-------------------------------------
-tmp = np.zeros((1, 1), dtype=np.double)  # null plot to show the color bar
-G_cmap = mpl.colors.LinearSegmentedColormap.from_list("N", [(1, 1, 1), (0, 0.5, 0)], N=32)
-cbar = ax.imshow(
-    tmp,
-    vmin=0,
-    vmax=2,
-    extent=[xmin, xmax, ymin, ymax],
-    interpolation="none",
-    aspect="equal",
-    origin="lower",
-    cmap=G_cmap,
-)
 oBz = np.zeros((ny, nx), dtype=np.double)
 maxField = 2 * fieldAmplitude
-plot0 = ax.imshow(
-    oBz,
-    vmin=-maxField,
-    vmax=maxField,
-    extent=[xmin, xmax, ymin, ymax],
-    interpolation="none",
-    aspect="equal",
-    cmap="RdBu",
-    origin="lower",
-)
-ax.set(xlabel="$x$ (cm)", ylabel="$y$ (cm)")
-ax.ticklabel_format(axis="both", scilimits=(0, 0), useMathText=True)
-divider = make_axes_locatable(ax)
-cax = divider.append_axes("right", size="2%", pad=0.05)
-fig.add_axes(cax)
-bar0 = fig.colorbar(plot0, cax=cax, orientation="vertical")
-bar0.set_label(label="$B_z$ (CGS)")
+if not args.no_plot:
+    tmp = np.zeros((1, 1), dtype=np.double)
+    G_cmap = mpl.colors.LinearSegmentedColormap.from_list(
+        "N", [(1, 1, 1), (0, 0.5, 0)], N=32
+    )
+    cbar = ax.imshow(
+        tmp,
+        vmin=0,
+        vmax=2,
+        extent=[xmin, xmax, ymin, ymax],
+        interpolation="none",
+        aspect="equal",
+        origin="lower",
+        cmap=G_cmap,
+    )
+    plot0 = ax.imshow(
+        oBz,
+        vmin=-maxField,
+        vmax=maxField,
+        extent=[xmin, xmax, ymin, ymax],
+        interpolation="none",
+        aspect="equal",
+        cmap="RdBu",
+        origin="lower",
+    )
+    ax.set(xlabel="$x$ (cm)", ylabel="$y$ (cm)")
+    ax.ticklabel_format(axis="both", scilimits=(0, 0), useMathText=True)
+    divider = make_axes_locatable(ax)
+    cax = divider.append_axes("right", size="2%", pad=0.05)
+    fig.add_axes(cax)
+    bar0 = fig.colorbar(plot0, cax=cax, orientation="vertical")
+    bar0.set_label(label="$B_z$ (CGS)")
 
 
 @cfunc(types.field_loop)
@@ -164,7 +172,8 @@ def fieldBz_cb(ind, r, E, B, data_double, data_int):
 
 def plot_field():
     sim.field_loop(handler=fieldBz_cb.address, data_double=pipic.addressof(oBz))
-    plot0.set_data(oBz)
+    if not args.no_plot:
+        plot0.set_data(oBz)
 
 
 # ----------------------------density output-------------------------------------
@@ -180,30 +189,34 @@ def density_cb(r, p, w, id, data_double, data_int):
         data[iy, ix] += w[0] / (dx * dy * 2 * density)
 
 
-N_cmap = mpl.colors.LinearSegmentedColormap.from_list("N", [(0, 0.5, 0), (0, 0.5, 0)], N=9)
-plot1 = ax.imshow(
-    oN,
-    vmin=0,
-    vmax=1,
-    alpha=oN,
-    extent=[xmin, xmax, ymin, ymax],
-    interpolation="none",
-    aspect="equal",
-    origin="lower",
-    cmap=N_cmap,
-)
-ax.set(xlabel="$x$ (cm)", ylabel="$y$ (cm)")
-ax.ticklabel_format(axis="both", scilimits=(0, 0), useMathText=True)
-cax1 = divider.append_axes("right", size="2%", pad=0.85)
-fig.add_axes(cax1)
-bar1 = fig.colorbar(cbar, cax=cax1, orientation="vertical")
-bar1.set_label(label="$N/N_0$")
+if not args.no_plot:
+    N_cmap = mpl.colors.LinearSegmentedColormap.from_list(
+        "N", [(0, 0.5, 0), (0, 0.5, 0)], N=9
+    )
+    plot1 = ax.imshow(
+        oN,
+        vmin=0,
+        vmax=1,
+        alpha=oN,
+        extent=[xmin, xmax, ymin, ymax],
+        interpolation="none",
+        aspect="equal",
+        origin="lower",
+        cmap=N_cmap,
+    )
+    ax.set(xlabel="$x$ (cm)", ylabel="$y$ (cm)")
+    ax.ticklabel_format(axis="both", scilimits=(0, 0), useMathText=True)
+    cax1 = divider.append_axes("right", size="2%", pad=0.85)
+    fig.add_axes(cax1)
+    bar1 = fig.colorbar(cbar, cax=cax1, orientation="vertical")
+    bar1.set_label(label="$N/N_0$")
 
 
 def plot_density():
     oN.fill(0)
     sim.particle_loop(name="electron", handler=density_cb.address, data_double=pipic.addressof(oN))
-    plot1.set_data(oN)
+    if not args.no_plot:
+        plot1.set_data(oN)
 
 
 # ----------------------------1dfield output-------------------------------------
@@ -229,22 +242,24 @@ def get_Es(it, r, E, data_double, data_int):
     data_double[it[0]] = E[2]
 
 
-axs[1].set_xlim([0, EpSize])
-axs[1].set_ylim([-maxField, maxField])
-axs[1].set(xlabel="$x$ (cm)", ylabel="$E_p$ (cgs units)")
 x_axis = np.linspace(0, EpSize, oEp.shape[0])
-(plot_Ep,) = axs[1].plot(x_axis, oEp)
+if not args.no_plot:
+    axs[1].set_xlim([0, EpSize])
+    axs[1].set_ylim([-maxField, maxField])
+    axs[1].set(xlabel="$x$ (cm)", ylabel="$E_p$ (cgs units)")
+    (plot_Ep,) = axs[1].plot(x_axis, oEp)
 
-reference_data_path = (
-    Path(__file__).resolve().parent / "data" / "laser_solid_interaction_reference.npy"
-)
-with open(reference_data_path, "rb") as f:
-    res_X_0 = np.load(f)
-    res_Ep = -np.load(f)
-    res_Es = -np.load(f)
+if not args.no_plot:
+    reference_data_path = (
+        Path(__file__).resolve().parent / "data" / "laser_solid_interaction_reference.npy"
+    )
+    with open(reference_data_path, "rb") as f:
+        res_X_0 = np.load(f)
+        res_Ep = -np.load(f)
+        res_Es = -np.load(f)
 
-res_X = res_X_0 + -arrivalDelay * consts.light_velocity
-(plot_res_Ep,) = axs[1].plot(res_X, res_Ep)
+    res_X = res_X_0 + -arrivalDelay * consts.light_velocity
+    (plot_res_Ep,) = axs[1].plot(res_X, res_Ep)
 
 
 def plot_E(i):
@@ -255,12 +270,13 @@ def plot_E(i):
         field="E",
         data_double=pipic.addressof(oEp),
     )
-    plot_Ep.set_ydata(oEp)
-    res_X = res_X_0 + (
-        (-arrivalDelay + i * time_step) * consts.light_velocity
-        + wavelength * np.cos(incidenceAngle)
-    )  # due to surface being at 0.5 \mu m
-    plot_res_Ep.set_xdata(res_X)
+    if not args.no_plot:
+        plot_Ep.set_ydata(oEp)
+        res_X = res_X_0 + (
+            (-arrivalDelay + i * time_step) * consts.light_velocity
+            + wavelength * np.cos(incidenceAngle)
+        )
+        plot_res_Ep.set_xdata(res_X)
     if i == 21 * figStride:
         with open("im21_Ep_" + str(nx) + ".npy", "wb") as f:
             np.save(f, x_axis)
@@ -269,16 +285,18 @@ def plot_E(i):
 
 # ===============================SIMULATION======================================
 outputFolder = "laser_solid_interaction_output"
-if not os.path.exists(outputFolder):
+if not args.no_plot and not os.path.exists(outputFolder):
     os.makedirs(outputFolder)
 data_int = np.zeros((1,), dtype=np.intc)  # data for passing the iteration number
-for i in range(figStride * 21 + 1):
-    print(i, "/", figStride * 21 + 1)
+steps = get_pic_steps(figStride * 21 + 1, args.steps)
+for i in range(steps):
+    print(i, "/", steps)
     data_int[0] = i
     sim.field_loop(handler=field.address, data_int=pipic.addressof(data_int), use_omp=True)
     if i % figStride == 0:
         plot_field()
         plot_density()
         plot_E(i)
-        fig.savefig(outputFolder + "/im" + str(int(i / figStride)) + ".png", dpi=300)
+        if not args.no_plot:
+            fig.savefig(outputFolder + "/im" + str(int(i / figStride)) + ".png", dpi=300)
     sim.advance(time_step=time_step)

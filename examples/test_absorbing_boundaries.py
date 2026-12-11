@@ -2,13 +2,15 @@
 #for results see fig. 6 in arXiv:2302.01893
 import sys
 import pipic
-import matplotlib.pyplot as plt
-import matplotlib.colors as plt_col
-from mpl_toolkits.axes_grid1 import make_axes_locatable
 import numpy as np
 from pipic.extensions import absorbing_boundaries
 from pipic import consts,types
 from numba import cfunc, carray, types as nbt
+from _run_options import get_pic_steps, parse_run_options
+
+args = parse_run_options()
+if not args.no_plot:
+    import matplotlib.pyplot as plt
 
 
 
@@ -126,18 +128,20 @@ sim.add_handler(name=absorbing_boundaries.name,
                 field_handler=field_handler_adress,)
 
 #------------------- plot fields -------------------------------------------
-fig, axs = plt.subplots(1, constrained_layout=True)
-
-E = get_energy()
-E_plot = axs.imshow(E,vmin=0, vmax=fieldAmplitude**2, 
-        extent=[XMin,XMax,YMin,YMax], interpolation='none', \
-        aspect='equal', cmap='inferno_r', origin='lower')
-fig.colorbar(E_plot,ax=axs)
+if not args.no_plot:
+    fig, axs = plt.subplots(1, constrained_layout=True)
+    E = get_energy()
+    E_plot = axs.imshow(
+        E, vmin=0, vmax=fieldAmplitude**2,
+        extent=[XMin, XMax, YMin, YMax], interpolation='none',
+        aspect='equal', cmap='inferno_r', origin='lower'
+    )
+    fig.colorbar(E_plot, ax=axs)
 
 #===============================SIMULATION======================================
 dataInt = np.zeros((1, ), dtype=np.intc) # data for passing the iteration number
-s = 1000
-u = np.empty((s//20,2))
+s = get_pic_steps(1000, args.steps)
+u = np.empty(((s + 19) // 20, 2))
 count = 0
 for i in range(s):
     dataInt[0] = i
@@ -147,10 +151,12 @@ for i in range(s):
     if i%20==0:
         load_fields()
         E = get_energy()
-        E_plot.set_data(E)
+        if not args.no_plot:
+            E_plot.set_data(E)
         u_ = np.sum(E)*dx*dy
         u[count,:] = [i*timeStep,u_]
         count += 1
         print(i,f':{u_}')
-        fig.savefig('im' + str(i) + '.png')
+        if not args.no_plot:
+            fig.savefig('im' + str(i) + '.png')
 

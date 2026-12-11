@@ -35,7 +35,7 @@ python -m sphinx -b html docs docs/_build/html
    [solver guide](docs/guides/SOLVERS.rts).
 2. Register its name in the central constructor in `src/pipic.h`.
 3. Add the solver name to `SOLVERS` in `tests/test_pipic.py` and verify it with
-   `tests/test_scripts/test_solvers/basic_example_test_solvers.py`.
+   `examples/basic_example.py`, which accepts `--solver` for smoke tests.
 4. Update the solver guide with its selection name, requirements, and limitations.
 
 ## Adding a built-in extension
@@ -44,9 +44,9 @@ python -m sphinx -b html docs docs/_build/html
    `src/extensions/<name>/` for C++.
 2. Register the extension in `pipic/extensions/__init__.py`. The package build
    discovers C++ extension source directories under `src/extensions/`.
-3. Add a runnable example under `examples/` and an extension test script in a
-   directory under `tests/test_scripts/test_extensions/`. The test runner picks
-   up scripts named `*_test.py` or `test_*.py`.
+3. Add the runnable extension example under `examples/`. Scripts named
+   `*_test.py` or `test_*.py` are smoke-tested directly from that directory;
+   use `--steps` to keep test runs short and `--no-plot` to skip image output.
 4. Document the extension's purpose, parameters, and usage in
    `docs/guides/EXTENSIONS.rts`; update `docs/EXTENSIONS.md` when appropriate.
    See the [extension development guide](docs/guides/EXTENSION_DEVELOPMENT.md)

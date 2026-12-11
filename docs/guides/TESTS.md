@@ -17,6 +17,11 @@ The above command will automatically run python tests from reachable subpackages
 ## Creating unit tests
 Tests are made by creating a class that inherits from `unittest.TestCase`. Each member function that matches the pattern `test*()` will be run, and is considered to be _one_ test. For more detailed guides, see links below.
 
+Simulation smoke tests run the canonical scripts in `examples/` directly with
+`--steps 1 --no-plot`, in a temporary working directory. Keep testable example
+scripts self-contained and ensure their `--no-plot` path still performs the
+simulation and diagnostics without importing Matplotlib.
+
 ## Links
 For guides, see _e.g._:
 - https://www.browserstack.com/guide/unit-testing-python

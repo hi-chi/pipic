@@ -3,7 +3,11 @@ from pipic import consts, types
 import numpy as np
 from numba import cfunc, carray
 from pipic.extensions import moving_window
-import matplotlib.pyplot as plt
+from _run_options import get_pic_steps, parse_run_options
+
+args = parse_run_options()
+if not args.no_plot:
+    import matplotlib.pyplot as plt
 
 # --------------------- simulation variables ----------------------
 temperature = 1e-6 * consts.electron_mass * consts.light_velocity**2
@@ -17,7 +21,7 @@ xmin, xmax = -l / 2, l / 2
 field_amplitude = 0.01 * 4 * np.pi * (xmax - xmin) * consts.electron_charge * density
 nx, ny, nz = 16, 16, 128
 timestep = plasma_period / 64
-simulation_steps = int(2 * plasma_period / timestep)
+simulation_steps = get_pic_steps(int(2 * plasma_period / timestep), args.steps)
 
 # --------------------- initial state functions ----------------------
 @cfunc(types.add_particles)
@@ -87,14 +91,20 @@ for i in range(simulation_steps):
                             handler=particle.address,
                                 data_double=pipic.addressof(particle_dd))
         
-        # plot Ez-field and particle phase-space        
-        fig,ax = plt.subplots(2, 1, constrained_layout=True)
-        ax[0].imshow(field_dd, 
-                     extent=[zmin, zmax,xmin, xmax], 
-                     aspect='auto', origin='lower', 
-                     cmap='coolwarm')
-        ax[1].imshow(particle_dd, 
-                     extent=[zmin, zmax,pmin, pmax], 
-                     aspect='auto', origin='lower', 
-                     cmap='Reds')
-        fig.savefig(f'output_{i//10:04d}.png')
+        if not args.no_plot:
+            fig, ax = plt.subplots(2, 1, constrained_layout=True)
+            ax[0].imshow(
+                field_dd,
+                extent=[zmin, zmax, xmin, xmax],
+                aspect='auto',
+                origin='lower',
+                cmap='coolwarm',
+            )
+            ax[1].imshow(
+                particle_dd,
+                extent=[zmin, zmax, pmin, pmax],
+                aspect='auto',
+                origin='lower',
+                cmap='Reds',
+            )
+            fig.savefig(f'output_{i//10:04d}.png')
