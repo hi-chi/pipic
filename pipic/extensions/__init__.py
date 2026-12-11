@@ -18,6 +18,6 @@ __all__ = ['x_converter_c',
            'qed_gonoskov2015',
            'qed_volokitin2023',
            'downsampler_gonoskov2022',
-           'moving_window'
+           'moving_window',
            'focused_pulse',
            'absorbing_boundaries',]
