@@ -5,8 +5,13 @@
 tmp*
 out/
 
+# Simulation logs written to the working directory
+pipic_log.txt
+pipic_performance.txt
+
 # Data files
 *.npy
+!examples/data/laser_solid_interaction_reference.npy
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

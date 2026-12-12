@@ -1,9 +1,13 @@
 # Demonstration of energy conservation (figs. 5 and 6 in arXiv:2302.01893)
 import pipic
 from pipic import consts, types
-import matplotlib.pyplot as plt
 import numpy as np
 from numba import cfunc, carray
+from runtime_options import get_pic_steps, parse_run_options
+
+args = parse_run_options()
+if not args.no_plot:
+    import matplotlib.pyplot as plt
 
 
 # ===========================SIMULATION INITIALIZATION===========================
@@ -58,7 +62,8 @@ sim.field_loop(handler=setField.address)
 
 
 # =================================OUTPUT========================================
-fig, axs = plt.subplots(2, constrained_layout=True)
+if not args.no_plot:
+    fig, axs = plt.subplots(2, constrained_layout=True)
 
 # -------------preparing output for electron distrribution f(x, px)--------------
 xpx_dist = np.zeros((64, 128), dtype=np.double)
@@ -75,18 +80,19 @@ def xpx(r, p, w, id, data_double, data_int):
         data[iy, ix] += w[0] * inv_dx_dpx
 
 
-axs[0].set_title("$\partial N / \partial x \partial p_x$ (s g$^{-1}$cm$^{-2}$)")
-axs[0].set(ylabel="$p_x$ (cm g/s)")
-axs[0].xaxis.set_ticklabels([])
-plot0 = axs[0].imshow(
-    xpx_dist,
-    vmax=3 * density / pxLim,
-    extent=[xmin, xmax, -pxLim, pxLim],
-    interpolation="none",
-    aspect="auto",
-    cmap="YlOrBr",
-)
-fig.colorbar(plot0, ax=axs[0], location="right")
+if not args.no_plot:
+    axs[0].set_title("$\partial N / \partial x \partial p_x$ (s g$^{-1}$cm$^{-2}$)")
+    axs[0].set(ylabel="$p_x$ (cm g/s)")
+    axs[0].xaxis.set_ticklabels([])
+    plot0 = axs[0].imshow(
+        xpx_dist,
+        vmax=3 * density / pxLim,
+        extent=[xmin, xmax, -pxLim, pxLim],
+        interpolation="none",
+        aspect="auto",
+        cmap="YlOrBr",
+    )
+    fig.colorbar(plot0, ax=axs[0], location="right")
 
 
 def plot_xpx():
@@ -94,7 +100,8 @@ def plot_xpx():
     sim.particle_loop(
         name="electron", handler=xpx.address, data_double=pipic.addressof(xpx_dist)
     )
-    plot0.set_data(xpx_dist)
+    if not args.no_plot:
+        plot0.set_data(xpx_dist)
 
 
 # --------------------preparing output of kinetic energy-------------------------
@@ -142,13 +149,13 @@ def getFieldEnergy(sim):
 # ===============================SIMULATION======================================
 n_plasma_periods = 100  # number of plasma oscillations to be simulated
 experiment_duration = n_plasma_periods * plasma_period
-n_iterations = n_plasma_periods * iterations_period
+n_iterations = get_pic_steps(n_plasma_periods * iterations_period, args.steps)
 timeP = np.zeros((0,), dtype=np.double)
 Efield = np.zeros((0,), dtype=np.double)
 Etot = np.zeros((0,), dtype=np.double)
 E0 = 0
-for i in range(n_plasma_periods * iterations_period):
-    print(i, "/", n_plasma_periods * iterations_period)
+for i in range(n_iterations):
+    print(i, "/", n_iterations)
     Ek = getKineticEn(sim)
     Ef = getFieldEnergy(sim)
     if i == 0:

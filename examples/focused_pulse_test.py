@@ -2,11 +2,15 @@ import pipic
 from pipic.tools import *
 from pipic.extensions import x_converter_c
 from numba import cfunc, carray
-import matplotlib.pyplot as plt
 import math, os, time
 import numpy as np
 from pipic import consts, types
 import numba
+from runtime_options import get_pic_steps, parse_run_options
+
+args = parse_run_options()
+if not args.no_plot:
+    import matplotlib.pyplot as plt
 
 #============ setting the simulation box ============
 wavelength = 1e-4
@@ -44,7 +48,8 @@ sim.advance(time_step=(dist - starting_dist)/consts.light_velocity) # bringing t
 sim.fourier_solver_settings(divergence_cleaning=False) # unless using fourier_boris, for which divergence cleaning is recommended
 
 #============ show field in xy plane ==================
-fig, ax = plt.subplots()
+if not args.no_plot:
+    fig, ax = plt.subplots()
 field_output = np.zeros((sim.ny, sim.nx), dtype=np.double)
 xmin, ymin = sim.xmin, sim.ymin
 nx, ny = sim.nx, sim.ny
@@ -63,17 +68,20 @@ sim.custom_field_loop(number_of_iterations=nx*ny, it2r=fieldPlot_it2r.address,
                       handler=fieldPlot_cb.address, field="E", data_double=pipic.addressof(field_output))
 sim.custom_field_loop(number_of_iterations=nx*ny, it2r=fieldPlot_it2r.address,
                       handler=fieldPlot_cb.address, field="B", data_double=pipic.addressof(field_output))
-plot0 = ax.imshow(field_output, vmin=0, vmax=3,
-                  extent=[sim.xmin,sim.xmax,sim.ymin,sim.ymax], interpolation='none',
-                  aspect='equal', cmap='YlOrBr', origin='lower')
-ax.set(xlabel='$x$ (cm)', ylabel='$y$ (cm)')
-ax.ticklabel_format(axis='both', scilimits=(0,0), useMathText=True)
+if not args.no_plot:
+    plot0 = ax.imshow(
+        field_output, vmin=0, vmax=3,
+        extent=[sim.xmin, sim.xmax, sim.ymin, sim.ymax], interpolation='none',
+        aspect='equal', cmap='YlOrBr', origin='lower'
+    )
+    ax.set(xlabel='$x$ (cm)', ylabel='$y$ (cm)')
+    ax.ticklabel_format(axis='both', scilimits=(0, 0), useMathText=True)
 
 # =============== simulation =====================
 time_step = 0.125*wavelength/consts.light_velocity
-frames = 100
+frames = get_pic_steps(100, args.steps)
 output_folder = 'test_focused_pulse_output'
-if not os.path.exists(output_folder):
+if not args.no_plot and not os.path.exists(output_folder):
     os.makedirs(output_folder)
 for i in range(frames):
     sim.advance(time_step=time_step)
@@ -82,26 +90,7 @@ for i in range(frames):
                       handler=fieldPlot_cb.address, field="E", data_double=pipic.addressof(field_output))
     sim.custom_field_loop(number_of_iterations=nx*ny, it2r=fieldPlot_it2r.address,
                       handler=fieldPlot_cb.address, field="B", data_double=pipic.addressof(field_output))
-    plot0.set_data(field_output)
-    fig.savefig(output_folder + '/im' + str(i) + '.png')
+    if not args.no_plot:
+        plot0.set_data(field_output)
+        fig.savefig(output_folder + '/im' + str(i) + '.png')
     print(i)
-
-
-# An example of setting field directly in Python
-# @cfunc(types.field_loop)
-# def setField_cb(ind, r, E, B, data_double, data_int):
-#     R = np.sqrt(r[0]*r[0] + r[1]*r[1] + r[2]*r[2])
-#     if R == 0:
-#        return
-#     r0 = types.Double3(r[0], r[1], r[2])
-#     r0.normalize()
-#     e0 = types.Double3(-np.sqrt(1/2.0), np.sqrt(1/2.0), 0)
-#     b0 = r0.cross(e0)
-#     e0 = r0.cross(b0)
-#     dist = 6*wavelength
-#     lf = np.exp(-0.5*((R - dist)/wavelength)**2)*np.sin(2*np.pi*(R - dist)/wavelength)
-#     E[0], E[1], E[2] = lf*e0.x, lf*e0.y, lf*e0.z
-#     B[0], B[1], B[2] = lf*b0.x, lf*b0.y, lf*b0.z
-# time_start = time.time()
-# sim.field_loop(handler=setField_cb.address)
-# print('focused_pulse py took', time.time() - time_start, 's.')

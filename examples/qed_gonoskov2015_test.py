@@ -2,12 +2,14 @@
 
 import pipic
 from pipic import consts, types
-import matplotlib.pyplot as plt
 import numpy as np
 from numba import cfunc, carray
 import os, time
 from pipic.extensions import qed_gonoskov2015
 import math
+from runtime_options import get_pic_steps, parse_run_options
+
+args = parse_run_options()
 
 # ===========================SIMULATION INITIALIZATION===========================
 gamma = 2e5
@@ -149,7 +151,7 @@ def remove_low_en_ph():
 
 # ===============================SIMULATION======================================
 N0 = get_N_e_ep()
-Nsteps = round(t_sim / time_step)
+Nsteps = get_pic_steps(round(t_sim / time_step), args.steps)
 for i in range(Nsteps):
     # sim.field_loop(handler=setField.address)
     sim.advance(time_step=time_step, number_of_iterations=1)

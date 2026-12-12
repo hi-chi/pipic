@@ -30,6 +30,7 @@ __all__ = [
     "field_loop",
     "it2r",
     "custom_field_loop",
+    "cell_handler",
     "add_particles_callback",
     "particle_loop_callback",
     "field_loop_callback",
@@ -44,6 +45,7 @@ _LEGACY_CALLBACK_NAMES = {
     "field_loop_callback": "field_loop",
     "it2r_callback": "it2r",
     "custom_field_loop_callback": "custom_field_loop",
+    "handler_callback": "cell_handler",
 }
 
 
@@ -95,7 +97,7 @@ custom_field_loop = nb.types.void(
     nb.types.CPointer(nb.types.int32),
 )
 
-handler_callback = nb.types.void(
+cell_handler = nb.types.void(
     nb.types.CPointer(nb.types.int32),
     nb.types.CPointer(nb.types.double),
     nb.types.CPointer(nb.types.double),

@@ -1,9 +1,15 @@
 import pipic
-from pipic.tools import *
+from pipic import types
+from pipic.consts import electron_charge, electron_mass, light_velocity
+from pipic.ctypes import addressof
 from pipic.extensions import x_reflector_c
 from numba import cfunc, carray
-import matplotlib.pyplot as plt
 import math, numpy, os, time
+from runtime_options import get_pic_steps, parse_run_options
+
+args = parse_run_options()
+if not args.no_plot:
+    import matplotlib.pyplot as plt
 
 
 # ===========================SIMULATION INITIALIZATION===========================
@@ -29,7 +35,7 @@ sim.add_handler(
 
 
 # ------------------------------adding electrons---------------------------------
-@cfunc(add_particles)
+@cfunc(types.add_particles)
 def density_profile(r, data_double, data_int):
     return density * (abs(r[0]) < L / 4)
 
@@ -45,7 +51,7 @@ sim.add_particles(
 
 
 # ---------------------------setting initial field-------------------------------
-@cfunc(field_loop)
+@cfunc(types.field_loop)
 def setField(ind, r, E, B, data_double, data_int):
     E[0] = field_amplitude * math.sin(4 * math.pi * r[0] / (xmax - xmin)) * (abs(r[0]) < L / 4)
 
@@ -54,7 +60,8 @@ sim.field_loop(handler=setField.address)
 
 
 # =================================OUTPUT========================================
-fig, axs = plt.subplots(2, constrained_layout=True)
+if not args.no_plot:
+    fig, axs = plt.subplots(2, constrained_layout=True)
 
 # -------------preparing output for electron distrribution f(x, px)--------------
 xpx_dist = numpy.zeros((64, 128), dtype=numpy.double)
@@ -62,7 +69,7 @@ pxLim = 5 * math.sqrt(temperature * electron_mass)
 inv_dx_dpx = (xpx_dist.shape[1] / (xmax - xmin)) * (xpx_dist.shape[0] / (2 * pxLim))
 
 
-@cfunc(particle_loop)
+@cfunc(types.particle_loop)
 def xpx(r, p, w, id, data_double, data_int):
     ix = int(xpx_dist.shape[1] * (r[0] - xmin) / (xmax - xmin))
     iy = int(xpx_dist.shape[0] * 0.5 * (1 + p[0] / pxLim))
@@ -71,19 +78,20 @@ def xpx(r, p, w, id, data_double, data_int):
         data[iy, ix] += w[0] * inv_dx_dpx / (3 * density / pxLim)
 
 
-axs[0].set_title("$\partial N / \partial x \partial p_x$ (s g$^{-1}$cm$^{-2}$)")
-axs[0].set(ylabel="$p_x$ (cm g/s)")
-axs[0].xaxis.set_ticklabels([])
-plot0 = axs[0].imshow(
-    xpx_dist,
-    vmin=0,
-    vmax=1,
-    extent=[xmin, xmax, -pxLim, pxLim],
-    interpolation="none",
-    aspect="auto",
-    cmap="YlOrBr",
-)
-fig.colorbar(plot0, ax=axs[0], location="right")
+if not args.no_plot:
+    axs[0].set_title("$\partial N / \partial x \partial p_x$ (s g$^{-1}$cm$^{-2}$)")
+    axs[0].set(ylabel="$p_x$ (cm g/s)")
+    axs[0].xaxis.set_ticklabels([])
+    plot0 = axs[0].imshow(
+        xpx_dist,
+        vmin=0,
+        vmax=1,
+        extent=[xmin, xmax, -pxLim, pxLim],
+        interpolation="none",
+        aspect="auto",
+        cmap="YlOrBr",
+    )
+    fig.colorbar(plot0, ax=axs[0], location="right")
 
 
 def plot_xpx():
@@ -91,28 +99,30 @@ def plot_xpx():
     sim.particle_loop(
         name="electron", handler=xpx.address, data_double=addressof(xpx_dist)
     )
-    plot0.set_data(xpx_dist)
+    if not args.no_plot:
+        plot0.set_data(xpx_dist)
 
 
 # -------------------------preparing output of Ex(x)-----------------------------
 Ex = numpy.zeros((32,), dtype=numpy.double)
 
 
-@cfunc(it2r)
+@cfunc(types.it2r)
 def Ex_it2r(it, r, data_double, data_int):
     r[0] = xmin + (it[0] + 0.5) * (xmax - xmin) / Ex.shape[0]
 
 
-@cfunc(custom_field_loop)
+@cfunc(types.custom_field_loop)
 def get_Ex(it, r, E, data_double, data_int):
     data_double[it[0]] = E[0]
 
 
-axs[1].set_xlim([xmin, xmax])
-axs[1].set_ylim([-field_amplitude, field_amplitude])
-axs[1].set(xlabel="$x$ (cm)", ylabel="$E_x$ (cgs units)")
-x_axis = numpy.linspace(xmin, xmax, Ex.shape[0])
-(plot_Ex_,) = axs[1].plot(x_axis, Ex)
+if not args.no_plot:
+    axs[1].set_xlim([xmin, xmax])
+    axs[1].set_ylim([-field_amplitude, field_amplitude])
+    axs[1].set(xlabel="$x$ (cm)", ylabel="$E_x$ (cgs units)")
+    x_axis = numpy.linspace(xmin, xmax, Ex.shape[0])
+    (plot_Ex_,) = axs[1].plot(x_axis, Ex)
 
 
 def plot_Ex():
@@ -123,20 +133,22 @@ def plot_Ex():
         field="E",
         data_double=addressof(Ex),
     )
-    plot_Ex_.set_ydata(Ex)
+    if not args.no_plot:
+        plot_Ex_.set_ydata(Ex)
 
 
 # ===============================SIMULATION======================================
 outputFolder = "figs_x_reflector_c"
-if not os.path.exists(outputFolder):
+if not args.no_plot and not os.path.exists(outputFolder):
     os.makedirs(outputFolder)
-i_max = 32
+i_max = get_pic_steps(32, args.steps)
 time_start = time.time()
 for i in range(i_max):
     sim.advance(time_step=time_step, number_of_iterations=8)
     plot_xpx()
     plot_Ex()
-    fig.savefig(outputFolder + "/im" + str(i) + ".png")
+    if not args.no_plot:
+        fig.savefig(outputFolder + "/im" + str(i) + ".png")
     print(i, "/", i_max)
 print("Total time of simulation and output is", time.time() - time_start, "s.")
 print("For the time taken by components of pi-PIC see pipic_performance.txt.")

@@ -418,4 +418,13 @@ To make a new solver available to Python via ``pipic.init(solver=...)``, update 
 
 3. **Ensure the solver name string matches** the ``pic_solver::name`` set inside your solver implementation (this is what ``pipic.init(solver=...)`` expects).
 
+.. note::
+
+   Unlike extensions, which can be developed and compiled out-of-tree and
+   registered through function handles, solvers are currently dispatched via
+   a hard-coded chain of string comparisons in ``pipic.h`` (see step 2
+   above). Adding a new solver therefore requires modifying this core
+   header and rebuilding ``_pipic``, rather than simply compiling a
+   separate module.
+
 After these changes, rebuild the Python extension so the new solver becomes selectable from Python.

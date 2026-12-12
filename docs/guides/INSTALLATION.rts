@@ -1,7 +1,10 @@
 Installation Guide
 ==========================
 
-π-PIC has been tested and confirmed to work on Linux, macOS, and Windows (via WSL).
+Prebuilt wheels are published for Linux (x86_64) and macOS (Apple Silicon,
+arm64). Native Windows and Intel macOS are not covered by CI. Windows users
+should use WSL; Intel Mac users can try a source build with the required
+compiler, ``fftw3``, and OpenMP dependencies.
 
 System Requirements
 -------------------
@@ -124,12 +127,14 @@ Then install pipic:
 macOS
 ^^^^^
 
-Official macOS wheels are currently built for Apple Silicon (``arm64``) only. If you have this architecture 
-``pip install pipic`` should be sufficient.
+Official macOS wheels are currently built for Apple Silicon (``arm64``) only.
+If you have this architecture, ``pip install pipic`` should be sufficient.
 
 On Intel Macs (``x86_64``), ``pip install pipic`` will typically fall back to a
 source build (sdist). This requires a working compiler toolchain and system
 libraries (``fftw``, OpenMP/``libomp``), otherwise installation may fail.
+Intel macOS source builds are not covered by CI, but the package metadata now
+declares the corresponding ``numba`` dependency.
 
 If ``pip install pipic`` fails, try installing the dependecies.  How to do that depends on which compiler you use.
 

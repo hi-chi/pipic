@@ -14,7 +14,6 @@ You should have received a copy of the GNU General Public License along with pi-
 <https://www.gnu.org/licenses/>.
 ---------------------------------------------------------------------------------------------------------
 Website: https://github.com/hi-chi/pipic
-Contact: joel.magnusson@physics.gu.se.
 -------------------------------------------------------------------------------------------------------*/
 // Description: A C/C++ extension that can be used to account for Landau-Lifshitz radiation reaction.
 

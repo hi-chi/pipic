@@ -1,5 +1,5 @@
 <p align="center">
-<img src="https://raw.githubusercontent.com/hi-chi/pipic/main/docs/logo/pipic_logo.png" width="300">
+<img src="https://raw.githubusercontent.com/hi-chi/pipic/main/docs/assets/pipic_logo.png" width="300">
 </p>
 
 ---
@@ -24,6 +24,13 @@ To get started, it should for most cases be sufficient to install $\pi$-PIC via 
 pip install pipic
 ```
 
+## Platform support
+
+Prebuilt wheels are currently published for Linux (x86_64) and macOS (Apple
+Silicon, arm64). Native Windows and Intel macOS are not covered by CI or
+provided with prebuilt wheels. Windows users can use WSL; Intel Mac users can
+try a source build with the required compiler, FFTW, and OpenMP dependencies.
+
 The basic layout of a simulation includes five elements:
 - creating a container with cells with given parameters
 - adding particles of all necessary types
@@ -34,6 +41,8 @@ The basic layout of a simulation includes five elements:
 We demonstrate the use of these elements in the [tutorial][]. A complete list of all implemented Python interfaces functions can be found [here][interfaces]. The development of extensions is detailed [here][extension_development] and exemplified [here][extension_development_notebook].
 
 The implementation of new solvers is exemplified [here][solver_development_notebook].
+
+For the repository contribution workflow, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 
 # New in $\pi$-PIC v1.3

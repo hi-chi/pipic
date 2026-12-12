@@ -2,13 +2,15 @@
 #for results see fig. 6 in arXiv:2302.01893
 import sys
 import pipic
-import matplotlib.pyplot as plt
-import matplotlib.colors as plt_col
-from mpl_toolkits.axes_grid1 import make_axes_locatable
 import numpy as np
 from pipic.extensions import absorbing_boundaries, moving_window
 from pipic import consts,types
 from numba import cfunc, carray, types as nbt
+from runtime_options import get_pic_steps, parse_run_options
+
+args = parse_run_options()
+if not args.no_plot:
+    import matplotlib.pyplot as plt
 
 
 
@@ -210,29 +212,27 @@ sim.add_handler(name=moving_window.name,
                 data_int=pipic.addressof(dataInt),)
 
 #------------------- plot fields -------------------------------------------
-fig, a = plt.subplots(2,2, constrained_layout=True)
-axs = a.flatten()
+if not args.no_plot:
+    fig, a = plt.subplots(2, 2, constrained_layout=True)
+    axs = a.flatten()
 
 load_fields()
-rho_plot = axs[0].imshow(rho.T,vmin=0, vmax=1.5*density, 
-        extent=[XMin,XMax,YMin,YMax], interpolation='none', \
-        aspect='auto', cmap='inferno_r', origin='lower')
-phase_plot = axs[2].imshow(np.log(np.abs(Ez.T)), vmin = 0, vmax=E0,
-        extent=[XMin,XMax,YMin,YMax], interpolation='none', \
-        aspect='auto', cmap='inferno', origin='lower')
-Ex_plot = axs[3].imshow(Ex.T, vmin = -E0/1e2, vmax=E0/1e2,
-        extent=[XMin,XMax,YMin,YMax], interpolation='none', \
-        aspect='auto', cmap='seismic', origin='lower')
-rho2_plot = axs[1].plot(np.linspace(YMin,YMax,ny), rho[nx//2,:], color='red')
-axs[1].set_ylim(0,1.5*density)
-#fig.colorbar(rho_plot,ax=axs[0])
-#fig.colorbar(phase_plot,ax=axs[1])
+if not args.no_plot:
+    rho_plot = axs[0].imshow(rho.T, vmin=0, vmax=1.5*density,
+                             extent=[XMin, XMax, YMin, YMax], interpolation='none',
+                             aspect='auto', cmap='inferno_r', origin='lower')
+    phase_plot = axs[2].imshow(np.log(np.abs(Ez.T)), vmin=0, vmax=E0,
+                               extent=[XMin, XMax, YMin, YMax], interpolation='none',
+                               aspect='auto', cmap='inferno', origin='lower')
+    Ex_plot = axs[3].imshow(Ex.T, vmin=-E0/1e2, vmax=E0/1e2,
+                            extent=[XMin, XMax, YMin, YMax], interpolation='none',
+                            aspect='auto', cmap='seismic', origin='lower')
+    rho2_plot = axs[1].plot(np.linspace(YMin, YMax, ny), rho[nx//2, :], color='red')
+    axs[1].set_ylim(0, 1.5*density)
 
 
 #===============================SIMULATION======================================
-s = 2000
-u = np.empty((s//20,2))
-count = 0
+s = get_pic_steps(2000, args.steps)
 for i in range(s):
     dataInt[0] = i
     sim.advance(time_step=timeStep, number_of_iterations=1,use_omp=True)
@@ -240,10 +240,12 @@ for i in range(s):
         rho.fill(0)
         ps.fill(0)
         load_fields()
-        rho_plot.set_data(rho.T)
-        phase_plot.set_data(Ez.T)
-        rho2_plot[0].set_ydata(rho[nx//2,:])
-        Ex_plot.set_data(Ex.T)
+        if not args.no_plot:
+            rho_plot.set_data(rho.T)
+            phase_plot.set_data(Ez.T)
+            rho2_plot[0].set_ydata(rho[nx//2,:])
+            Ex_plot.set_data(Ex.T)
         print(i)
-        fig.savefig('im' + str(i) + '.png')
+        if not args.no_plot:
+            fig.savefig('im' + str(i) + '.png')
 

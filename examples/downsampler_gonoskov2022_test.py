@@ -2,8 +2,12 @@ import pipic
 from pipic.tools import *
 from pipic.extensions import downsampler_gonoskov2022
 from numba import cfunc, carray
-import matplotlib.pyplot as plt
 import math, numpy, os, time
+from runtime_options import parse_run_options
+
+args = parse_run_options()
+if not args.no_plot:
+    import matplotlib.pyplot as plt
 
 
 # ===========================SIMULATION INITIALIZATION===========================
@@ -49,7 +53,8 @@ downsampler = downsampler_gonoskov2022.handler(
 sim.add_handler(name=downsampler_gonoskov2022.name, subject="cells", handler=downsampler)
 
 # =================================OUTPUT========================================
-fig, axs = plt.subplots(2, constrained_layout=True)
+if not args.no_plot:
+    fig, axs = plt.subplots(2, constrained_layout=True)
 
 # -------------preparing output for electron distrribution f(x, px)--------------
 Ne = numpy.zeros((ny, nx), dtype=numpy.double)
@@ -82,6 +87,8 @@ def Ne_cb(r, p, w, id, data_double, data_int):
 def plot_initial_density():
     Ne.fill(0)
     sim.particle_loop(name="electron", handler=Ne_cb.address, data_double=addressof(Ne))
+    if args.no_plot:
+        return
     axs[0].set_title("Initial density")
     axs[0].set(ylabel="$y$ (cm)")
     axs[0].xaxis.set_ticklabels([])
@@ -97,30 +104,32 @@ def plot_initial_density():
     fig.colorbar(plot0, ax=axs[0], location="right")
 
 
-axs[1].set_title("Density after downsampling")
-axs[1].set(ylabel="$y$ (cm)")
-axs[1].xaxis.set_ticklabels([])
-plot1 = axs[1].imshow(
-    Ne,
-    vmin=0,
-    vmax=2 * density,
-    extent=[xmin, xmax, ymin, ymax],
-    interpolation="none",
-    aspect="auto",
-    cmap="YlOrBr",
-)
-fig.colorbar(plot1, ax=axs[1], location="right")
+if not args.no_plot:
+    axs[1].set_title("Density after downsampling")
+    axs[1].set(ylabel="$y$ (cm)")
+    axs[1].xaxis.set_ticklabels([])
+    plot1 = axs[1].imshow(
+        Ne,
+        vmin=0,
+        vmax=2 * density,
+        extent=[xmin, xmax, ymin, ymax],
+        interpolation="none",
+        aspect="auto",
+        cmap="YlOrBr",
+    )
+    fig.colorbar(plot1, ax=axs[1], location="right")
 
 
 def plot_density():
     Ne.fill(0)
     sim.particle_loop(name="electron", handler=Ne_cb.address, data_double=addressof(Ne))
-    plot1.set_data(Ne)
+    if not args.no_plot:
+        plot1.set_data(Ne)
 
 
 # ===============================SIMULATION======================================
 outputFolder = "output_downsampler_gonoskov2022"
-if not os.path.exists(outputFolder):
+if not args.no_plot and not os.path.exists(outputFolder):
     os.makedirs(outputFolder)
 plot_initial_density()
 print("Before downsampling N_macro = ", sim.get_number_of_particles())
@@ -134,4 +143,5 @@ print(
 )
 plot_density()
 print("CIC density at x = y = 0: ", Ne[ny - 1 - int(ny / 2), int(nx / 2)])
-fig.savefig(outputFolder + "/im0.png")
+if not args.no_plot:
+    fig.savefig(outputFolder + "/im0.png")
